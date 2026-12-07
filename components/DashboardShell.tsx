@@ -16,26 +16,8 @@ const navItems = [
   { href: '/dashboard/settings', label: 'Pengaturan Toko', icon: Settings },
 ];
 
-export default function DashboardShell({
-  children,
-  storeName,
-}: {
-  children: React.ReactNode;
-  storeName: string;
-  storeSlug: string;
-}) {
-  const pathname = usePathname();
-  const router = useRouter();
-  const [open, setOpen] = useState(false);
-
-  const handleLogout = async () => {
-    const supabase = createClient();
-    await supabase.auth.signOut();
-    router.push('/login');
-    router.refresh();
-  };
-
-  const NavLinks = ({ onClick }: { onClick?: () => void }) => (
+function NavLinks({ pathname, onClick }: { pathname: string; onClick?: () => void }) {
+  return (
     <nav className="space-y-1">
       {navItems.map((item) => {
         const active = pathname === item.href;
@@ -56,6 +38,26 @@ export default function DashboardShell({
       })}
     </nav>
   );
+}
+
+export default function DashboardShell({
+  children,
+  storeName,
+}: {
+  children: React.ReactNode;
+  storeName: string;
+  storeSlug: string;
+}) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+
+  const handleLogout = async () => {
+    const supabase = createClient();
+    await supabase.auth.signOut();
+    router.push('/login');
+    router.refresh();
+  };
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -71,7 +73,7 @@ export default function DashboardShell({
 
       {open && (
         <div className="border-b border-slate-200 bg-white px-4 py-3 lg:hidden">
-          <NavLinks onClick={() => setOpen(false)} />
+          <NavLinks pathname={pathname} onClick={() => setOpen(false)} />
           <div className="mt-3 border-t border-slate-100 pt-3 space-y-1">
             <a href="/" target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">
               <ExternalLink size={18} /> Lihat Toko
@@ -96,7 +98,7 @@ export default function DashboardShell({
               </div>
             </div>
             <div className="flex-1">
-              <NavLinks />
+              <NavLinks pathname={pathname} />
             </div>
             <div className="space-y-1 border-t border-slate-100 pt-4">
               <a href="/" target="_blank" rel="noreferrer" className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium text-slate-600 hover:bg-slate-50">

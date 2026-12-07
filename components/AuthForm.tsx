@@ -2,16 +2,16 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { createClient } from '@/lib/supabase/client';
 import { Store, Loader2 } from '@/components/icons';
 
 type Props = { mode: 'login' | 'register'; allowRegister?: boolean };
 
 export default function AuthForm({ mode, allowRegister = false }: Props) {
-  const router = useRouter();
   const searchParams = useSearchParams();
-  const next = searchParams.get('next') || '/dashboard';
+  const rawNext = searchParams.get('next') || '/dashboard';
+  const next = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/dashboard';
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -34,8 +34,8 @@ export default function AuthForm({ mode, allowRegister = false }: Props) {
         setLoading(false);
         return;
       }
-      router.push(next);
-      router.refresh();
+      // Full reload agar cookie sesi baru pasti terbaca server (hindari loop ke /login).
+      window.location.assign(next);
     } else {
       if (!allowRegister) {
         setError('Pendaftaran admin baru tidak tersedia.');
@@ -53,8 +53,8 @@ export default function AuthForm({ mode, allowRegister = false }: Props) {
         return;
       }
       if (data.session) {
-        router.push('/dashboard/setup');
-        router.refresh();
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+        window.location.assign('/dashboard/setup');
       } else {
         setInfo('Pendaftaran berhasil. Silakan cek email Anda untuk konfirmasi akun, lalu masuk.');
       }

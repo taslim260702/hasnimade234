@@ -42,7 +42,9 @@ export async function placeOrder(input: PlaceOrderInput): Promise<{ ok: boolean;
   }));
   const total = sanitizedItems.reduce((s, i) => s + i.price * i.qty, 0);
 
-  const { data, error } = await supabase.from('orders').insert({
+  const orderId = crypto.randomUUID();
+  const { error } = await supabase.from('orders').insert({
+    id: orderId,
     store_id: input.storeId,
     buyer_name: input.buyerName.trim(),
     buyer_phone: input.buyerPhone.trim(),
@@ -51,11 +53,11 @@ export async function placeOrder(input: PlaceOrderInput): Promise<{ ok: boolean;
     items_json: sanitizedItems,
     total_amount: total,
     status: 'pending',
-  }).select('id').single();
+  });
 
   if (error) {
     return { ok: false, message: 'Maaf, pesanan gagal dibuat. Silakan coba lagi.' };
   }
 
-  return { ok: true, message: 'Pesanan berhasil dibuat.', orderId: data.id };
+  return { ok: true, message: 'Pesanan berhasil dibuat.', orderId };
 }

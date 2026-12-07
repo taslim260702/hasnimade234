@@ -20,6 +20,7 @@ export default function Storefront({
   const [notes, setNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [waLink, setWaLink] = useState<string | null>(null);
 
   const items = useCartStore((s) => getCartItems(s, store.slug));
   const addItem = useCartStore((s) => s.addItem);
@@ -100,12 +101,14 @@ export default function Storefront({
 
     const waNumber = normalizeWhatsapp(store.whatsapp_number);
     const text = encodeURIComponent(lines.join('\n'));
-    const waUrl = `https://wa.me/${waNumber}?text=${text}`;
+    const whatsappUrl = `https://wa.me/${waNumber}?text=${text}`;
 
     clearStore(store.slug);
     setSubmitting(false);
     setCartOpen(false);
-    window.open(waUrl, '_blank');
+    setWaLink(whatsappUrl);
+    // eslint-disable-next-line react-hooks/immutability
+    window.location.href = whatsappUrl;
   };
 
   return (
@@ -310,6 +313,25 @@ export default function Storefront({
                 </div>
               )}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Fallback bila WhatsApp tidak terbuka otomatis */}
+      {waLink && (
+        <div className="fixed inset-x-0 bottom-0 z-[60] border-t border-slate-200 bg-white p-4 shadow-2xl">
+          <div className="mx-auto flex max-w-md flex-col gap-2">
+            <p className="text-center text-sm text-slate-600">
+              Pesanan berhasil dibuat. Jika WhatsApp tidak terbuka otomatis, klik tombol di bawah.
+            </p>
+            <a
+              href={waLink}
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 font-semibold text-white"
+              style={{ backgroundColor: theme }}
+            >
+              <MessageCircle size={18} />
+              Buka WhatsApp Sekarang
+            </a>
           </div>
         </div>
       )}
